@@ -298,7 +298,7 @@ const I18N = {
   locDone:"Position enregistrée ✅", locNoGps:"Votre navigateur ne supporte pas le GPS, utilisez un lien Google Maps",
   locFail:"Localisation impossible. Activez le GPS et autorisez l'accès, ou collez un lien Google Maps",
   sendWA:"Envoyer sur WhatsApp 💬", errMax:"Ce nombre de tables n'existe pas", errMin:"Cette table n'existe pas", errQR:"Veuillez scanner le QR code présent sur votre table",
-  phonePh:"Votre numéro de téléphone (pour confirmer la commande)", phoneNeed:"Veuillez saisir un numéro de téléphone valide", sending:"⏳ Envoi en cours...", apiFail:"Envoi direct impossible, ouverture de WhatsApp...", doneTitle:"✅ Commande reçue !", doneNo:"Commande n° {id}", doneMsg:"Nous vous contacterons très bientôt pour confirmer. Merci !", doneNew:"Nouvelle commande", switchLabel:"Langue"
+  phonePh:"Votre numéro de téléphone (pour confirmer la commande)", phoneNeed:"Veuillez saisir un numéro de téléphone valide", senderNote:"WhatsApp s'ouvrira sur votre téléphone et le message sera envoyé depuis le compte WhatsApp connecté sur cet appareil.", sending:"⏳ Envoi en cours...", apiFail:"Envoi direct impossible, ouverture de WhatsApp...", doneTitle:"✅ Commande reçue !", doneNo:"Commande n° {id}", doneMsg:"Nous vous contacterons très bientôt pour confirmer. Merci !", doneNew:"Nouvelle commande", switchLabel:"Langue"
  },
  en:{
   dir:'ltr', tag:'en', name:'English',
@@ -315,7 +315,7 @@ const I18N = {
   locDone:"Location saved ✅", locNoGps:"Your browser doesn't support GPS, use a Google Maps link",
   locFail:"Couldn't get your location. Turn on GPS and allow access, or paste a Google Maps link",
   sendWA:"Send on WhatsApp 💬", errMax:"This many tables don't exist", errMin:"This table doesn't exist", errQR:"Please scan the QR code on your table",
-  phonePh:"Your phone number (to confirm the order)", phoneNeed:"Please enter a valid phone number", sending:"⏳ Sending...", apiFail:"Couldn't send directly, opening WhatsApp...", doneTitle:"✅ Order received!", doneNo:"Order no. {id}", doneMsg:"We will contact you very soon to confirm. Thank you!", doneNew:"New order", switchLabel:"Language"
+  phonePh:"Your phone number (to confirm the order)", phoneNeed:"Please enter a valid phone number", senderNote:"WhatsApp will open on your phone and send the message from the WhatsApp account connected on that device.", sending:"⏳ Sending...", apiFail:"Couldn't send directly, opening WhatsApp...", doneTitle:"✅ Order received!", doneNo:"Order no. {id}", doneMsg:"We will contact you very soon to confirm. Thank you!", doneNew:"New order", switchLabel:"Language"
  },
  ar:{
   dir:'rtl', tag:'ar', name:'العربية',
@@ -332,7 +332,7 @@ const I18N = {
   locDone:"تم تحديد موقعك ✅", locNoGps:"المتصفح لا يدعم GPS، استعمل رابط Google Maps",
   locFail:"تعذّر تحديد الموقع. فعّل GPS وأذن للموقع أو الصق رابط Google Maps",
   sendWA:"إرسال عبر واتساب 💬", errMax:"لا يوجد هذا العدد من الطاولات", errMin:"لا توجد هذه الطاولة", errQR:"الرجاء مسح رمز QR الموجود على طاولتك",
-  phonePh:"رقم هاتفك (لتأكيد الطلب)", phoneNeed:"الرجاء إدخال رقم هاتف صحيح", sending:"⏳ جارٍ الإرسال...", apiFail:"تعذّر الإرسال المباشر، جارٍ فتح واتساب...", doneTitle:"✅ تم استلام طلبك!", doneNo:"طلب رقم {id}", doneMsg:"سنتصل بك قريباً جداً لتأكيد الطلب. شكراً لك!", doneNew:"طلب جديد", switchLabel:"اللغة"
+  phonePh:"رقم هاتفك (لتأكيد الطلب)", phoneNeed:"الرجاء إدخال رقم هاتف صحيح", senderNote:"سيُفتح واتساب على هاتفك، وستُرسل الرسالة من حساب واتساب المسجّل على هذا الجهاز.", sending:"⏳ جارٍ الإرسال...", apiFail:"تعذّر الإرسال المباشر، جارٍ فتح واتساب...", doneTitle:"✅ تم استلام طلبك!", doneNo:"طلب رقم {id}", doneMsg:"سنتصل بك قريباً جداً لتأكيد الطلب. شكراً لك!", doneNew:"طلب جديد", switchLabel:"اللغة"
  }
 };
 /* ===== إعدادات الطلب (عدّل هذه القيم فقط) =====
@@ -401,7 +401,7 @@ const CAT_NAMES = {
  "POULET RÔTI":{fr:"POULET À LA DGHMIRA",en:"CHICKEN WITH DGHMIRA",ar:"دجاج بالدغميرة"}, "JUS FRAIS":{fr:"JUS FRAIS",en:"FRESH JUICES",ar:"عصائر طبيعية"},
  "BOISSONS FROIDES":{fr:"BOISSONS FROIDES",en:"COLD DRINKS",ar:"مشروبات باردة"}, BOISSONS:{fr:"BOISSONS",en:"DRINKS",ar:"مشروبات"},
  COMBOS:{fr:"COMBOS",en:"COMBOS",ar:"كومبوس"},
- MAROCAINNE:{fr:"MAROCAINNE",en:"MOROCCAN",ar:"مغربي"}, asia:{fr:"ASIA",en:"ASIA",ar:"آسيا"}, "COMBOS PASTICCIO":{fr:"COMBOS PASTICCIO",en:"PASTICCIO COMBOS",ar:"كومبوس باستيتشيو"}, "COMBOS SHAWARMA":{fr:"COMBOS SHAWARMA",en:"SHAWARMA COMBOS",ar:"كومبوس شاورما"}, "COMBOS PIZZA":{fr:"COMBOS PIZZA",en:"PIZZA COMBOS",ar:"كومبوس بيتزا"}, "COMBOS BURGER":{fr:"COMBOS BURGER",en:"BURGER COMBOS",ar:"كومبوس برغر"}, "COMBOS MAROCAINNE":{fr:"COMBOS MAROCAINNE",en:"MOROCCAN COMBOS",ar:"كومبوس مغربي"}
+ MAROCAINNE:{fr:"MAROCAINNE",en:"MOROCCAN",ar:"مغربي"}, "COMBOS PASTICCIO":{fr:"COMBOS PASTICCIO",en:"PASTICCIO COMBOS",ar:"كومبوس باستيتشيو"}, "COMBOS SHAWARMA":{fr:"COMBOS SHAWARMA",en:"SHAWARMA COMBOS",ar:"كومبوس شاورما"}, "COMBOS PIZZA":{fr:"COMBOS PIZZA",en:"PIZZA COMBOS",ar:"كومبوس بيتزا"}, "COMBOS BURGER":{fr:"COMBOS BURGER",en:"BURGER COMBOS",ar:"كومبوس برغر"}, "COMBOS MAROCAINNE":{fr:"COMBOS MAROCAINNE",en:"MOROCCAN COMBOS",ar:"كومبوس مغربي"}
 };
 /* أسماء الأطباق الافتراضية (الأسماء المضافة من لوحة التحكم تبقى كما كُتبت) */
 const DISH_NAMES = {
@@ -846,26 +846,13 @@ function migrateWater(m){
     if(!m.BOISSONS.some(it=>it[0]==="Eau Minérale 33cl"))m.BOISSONS.push(["Eau Minérale 33cl",5]);
     return true;
 }
-/* نقل النيم والبيسطيلة وسوب فيتنام إلى قسم asia المستقل، بما يشمل القوائم القديمة */
-function migrateAsiaSplit(m){
-    if(!m)return false;
-    const wanted=/^(Nems Poulet|Nems Fruits de Mer|Bastilla (?:Poisson|Poulet)(?: Petite)?|Soupe Vietnam)$/i;
-    let ch=false;
-    if(!Array.isArray(m.asia)){m.asia=[];ch=true;}
-    if(Array.isArray(m.ASIATIQUE)){
-        m.ASIATIQUE.forEach(it=>{if(!m.asia.some(x=>x[0]===it[0])){m.asia.push(it);ch=true;}});
-        delete m.ASIATIQUE;ch=true;
-    }
-    if(Array.isArray(m.MAROCAINNE)){
-        const keep=[];
-        m.MAROCAINNE.forEach(it=>{
-            if(wanted.test(String(it[0]))){if(!m.asia.some(x=>x[0]===it[0]))m.asia.push(it);ch=true;}
-            else keep.push(it);
-        });
-        m.MAROCAINNE=keep;
-    }
-    if(!m.asia.some(it=>it[0]==="Soupe Vietnam")){m.asia.push(["Soupe Vietnam",[10,15]]);ch=true;}
-    return ch;
+/* دمج قسم ASIATIQUE (إن وُجد في قائمة محفوظة) داخل MAROCAINNE ثم حذفه */
+function migrateAsiaMerge(m){
+    if(!m||!Array.isArray(m.ASIATIQUE))return false;
+    if(!Array.isArray(m.MAROCAINNE)){m.MAROCAINNE=[];}
+    m.ASIATIQUE.forEach(it=>{if(!m.MAROCAINNE.some(x=>x[0]===it[0]))m.MAROCAINNE.push(it)});
+    delete m.ASIATIQUE;
+    return true;
 }
 /* إضافة قسم COMBOS في آخر القائمة إن لم يكن موجوداً */
 function migrateCombos(m){
@@ -873,7 +860,7 @@ function migrateCombos(m){
     m.COMBOS=[["Combos Tacos",35,"Tacos, frites, boisson"]];
     return true;
 }
-if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaSplit(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
+if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
 
 let currentCategory = Object.keys(M)[0];
 let cart = [];
@@ -1315,7 +1302,7 @@ function openCart() {
         </div>`;
         }
         if (!TABLE) { html += `<input id="custName" type="text" dir="auto" autocomplete="name" maxlength="60" placeholder="👤 ${t('namePh')}" value="${escHtml(custName)}" oninput="custName=this.value" style="margin-top:14px">`; }
-        if (!TABLE) { html += `<input id="custPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="📞 ${t('phonePh')}" value="${escHtml(custPhone)}" oninput="custPhone=this.value" style="margin-top:14px">`; }
+        if (!TABLE) { html += `<input id="custPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="📞 ${t('phonePh')}" value="${escHtml(custPhone)}" oninput="custPhone=this.value" style="margin-top:14px"><small style="display:block;opacity:.82;line-height:1.45;margin-top:4px;text-align:start">${t('senderNote')}</small>`; }
         if (!TABLE) {
             let info = '';
             if (CONFIG.PAYMENT === 'cash') info += `<div>${t('payCash')}</div>`;
@@ -1413,6 +1400,7 @@ function sendWAFallback() {
         if (userLoc) L.push('🗺️ *Position :* ' + userLoc);
         if (custPhone.trim()) L.push('📞 *Téléphone :* ' + custPhone.trim());
     }
+    // WA هو رقم الاستقبال فقط؛ رقم المُرسل يأتي من حساب واتساب المفتوح على هاتف المستخدم.
     const waUrl = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(L.join('\n'));
     const w = window.open(waUrl, '_blank');
     if (!w) location.href = waUrl;   // إن مُنعت النافذة المنبثقة نفتح واتساب في نفس الصفحة
@@ -1430,7 +1418,7 @@ renderOpenStatus();setInterval(renderOpenStatus,60000);
       const m=JSON.parse(d);
       if(!m||typeof m!=="object"||!Object.keys(m).length)return;
       M=m;
-      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaSplit(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
+      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
       try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}
       if(!(currentCategory in M))currentCategory=Object.keys(M)[0];
       renderNav();renderMain();
