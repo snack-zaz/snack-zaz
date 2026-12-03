@@ -609,11 +609,11 @@ function imgFor(cat, name) {
 const defaultMenu = {
     TACOS: [
         ["Tacos Zaz", [25, 30, 35]], ["Tacos Poulet", [20, 25, 30]], ["Tacos Viande Hachée", [20, 25, 30]], ["Tacos Nuggets", [20, 25, 30]],
-        ["Tacos Mixte", [20, 30, 35]], ["Tacos Crispy", [25, 30, 35]],
-        ["Tacos Gratiné", [20, 30, 35]], ["Tacos Fruit de Mer", [30, 35, 40]]
+        ["Tacos Mixte", [25, 30, 35]], ["Tacos Crispy", [25, 30, 35]],
+        ["Tacos Gratiné", [25, 30, 35]], ["Tacos Fruit de Mer", [30, 35, 40]]
     ],
     SANDWICHS: [
-        ["Sandwich", [15, 20, 25]], ["Sandwich Plat", [25, 30, 40]]
+        ["Sandwich", [20, 25, 30]], ["Sandwich Plat", [30, 40]]
     ],
     BURGER: [
         ["Hamburger Simple", 15], ["Chicken Burger", 20], ["Cheeseburger", 25]
@@ -735,7 +735,7 @@ function migrateSandwich(m){
     if(!m||!Array.isArray(m.SANDWICHS))return false;
     let done=false;try{done=!!localStorage.getItem("sandwich_menu_v1");}catch(e){}
     if(done)return false;
-    m.SANDWICHS=[["Sandwich Plat",[25,30,40]],["Sandwich",[15,20,25]]];
+    m.SANDWICHS=[["Sandwich Plat",[30,40]],["Sandwich",[20,25,30]]];
     return true;
 }
 migrateTacos(M);migratePizza(M);migratePizzaPrices(M);migrateShawarma(M);migratePasticcio(M);migrateBurger(M);migrateSandwich(M);
@@ -789,7 +789,7 @@ function migrateMarocainne(m){
     if(!m||m.MAROCAINNE)return false;
     const items=[];
     ["SALADES","POULET RÔTI"].forEach(k=>{if(Array.isArray(m[k]))m[k].forEach(it=>items.push(it))});
-    [["Bastilla Poisson Petite",20],["Bastilla Poulet Petite",15],["Mqualli Poisson Zaz",30],["Harira",10,"œuf dur, dattes"],["Nems Poulet",10], ["Nems Fruits de Mer",15],["Soupe Vietnam",[10,15]]].forEach(a=>{
+    [["Bastilla Poisson Petite",20],["Bastilla Poulet Petite",15],["Mqualli Poisson Zaz",30],["Harira",10,"œuf dur, dattes"],["Nems Poulet",10],["Soupe Vietnam",[10,15]]].forEach(a=>{
         if(!items.some(it=>it[0]===a[0]))items.push(a.slice());
     });
     const out={};let placed=false;
@@ -863,9 +863,11 @@ function migrateRequestedMenuUpdates(m){
         const it=m[cat].find(x=>x[0]===name);
         if(it&&JSON.stringify(it[1])!==JSON.stringify(price)){it[1]=Array.isArray(price)?price.slice():price;ch=true;}
     };
-    setPrice("TACOS","Tacos Mixte",[20,30,35]);
+    setPrice("TACOS","Tacos Mixte",[25,30,35]);
     setPrice("TACOS","Tacos Fruit de Mer",[30,35,40]);
-    setPrice("TACOS","Tacos Gratiné",[20,30,35]);
+    setPrice("TACOS","Tacos Gratiné",[25,30,35]);
+    setPrice("SANDWICHS","Sandwich",[20,25,30]);
+    setPrice("SANDWICHS","Sandwich Plat",[30,40]);
     setPrice("PIZZA","Pizza Zaz",[25,30,35]);
     setPrice("PIZZA","Pizza Poulet",[20,30,35]);
     setPrice("PIZZA","Pizza 4 Fromages",[20,25,30]);
@@ -886,9 +888,7 @@ function migrateRequestedMenuUpdates(m){
         const find=n=>m.MAROCAINNE.find(it=>it[0]===n);
         const setLocal=(n,p)=>{const it=find(n);if(it&&it[1]!==p){it[1]=p;ch=true;}};
         setLocal("Nems Poulet",10);
-        let nm=find("Nems Fruits de Mer");
-        if(!nm){m.MAROCAINNE.push(["Nems Fruits de Mer",15]);nm=find("Nems Fruits de Mer");ch=true;}
-        else if(nm[1]!==15){nm[1]=15;ch=true;}
+        {const nb=m.MAROCAINNE.length;m.MAROCAINNE=m.MAROCAINNE.filter(it=>it[0]!=="Nems Fruits de Mer");if(m.MAROCAINNE.length!==nb)ch=true;}
         const salads=["Salade Zaz","Salade Marocaine","Salade Variée"].map(find).filter(Boolean);
         const chicken=m.MAROCAINNE.filter(it=>/Poulet|¼ de Poulet|½ de Poulet|Poulet Entier/i.test(String(it[0])) && !/^Bastilla Poulet/i.test(String(it[0])));
         const saladSet=new Set(salads), chickenSet=new Set(chicken);
@@ -900,7 +900,7 @@ function migrateRequestedMenuUpdates(m){
         if(ordered.map(x=>x[0]).join("|")!==m.MAROCAINNE.map(x=>x[0]).join("|")){m.MAROCAINNE=ordered;ch=true;}
         const ni=m.MAROCAINNE.findIndex(it=>it[0]==="Nems Poulet");
         const fi=m.MAROCAINNE.findIndex(it=>it[0]==="Nems Fruits de Mer");
-        if(ni>=0&&fi!==ni+1){const f=m.MAROCAINNE.splice(fi,1)[0];const newNi=m.MAROCAINNE.findIndex(it=>it[0]==="Nems Poulet");m.MAROCAINNE.splice(newNi+1,0,f);ch=true;}
+        if(ni>=0&&fi>=0&&fi!==ni+1){const f=m.MAROCAINNE.splice(fi,1)[0];const newNi=m.MAROCAINNE.findIndex(it=>it[0]==="Nems Poulet");m.MAROCAINNE.splice(newNi+1,0,f);ch=true;}
     }
     return ch;
 }
