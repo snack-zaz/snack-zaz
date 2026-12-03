@@ -401,7 +401,7 @@ const CAT_NAMES = {
  "POULET RÔTI":{fr:"POULET À LA DGHMIRA",en:"CHICKEN WITH DGHMIRA",ar:"دجاج بالدغميرة"}, "JUS FRAIS":{fr:"JUS FRAIS",en:"FRESH JUICES",ar:"عصائر طبيعية"},
  "BOISSONS FROIDES":{fr:"BOISSONS FROIDES",en:"COLD DRINKS",ar:"مشروبات باردة"}, BOISSONS:{fr:"EAU MINERALE",en:"MINERAL WATER",ar:"ماء معدني"},
  COMBOS:{fr:"COMBOS",en:"COMBOS",ar:"كومبوس"},
- MAROCAINNE:{fr:"MAROCAINNE",en:"MOROCCAN",ar:"مغربي"}, "COMBOS PASTICCIO":{fr:"COMBOS PASTICCIO",en:"PASTICCIO COMBOS",ar:"كومبوس باستيتشيو"}, "COMBOS SHAWARMA":{fr:"COMBOS SHAWARMA",en:"SHAWARMA COMBOS",ar:"كومبوس شاورما"}, "COMBOS PIZZA":{fr:"COMBOS PIZZA",en:"PIZZA COMBOS",ar:"كومبوس بيتزا"}, "COMBOS BURGER":{fr:"COMBOS BURGER",en:"BURGER COMBOS",ar:"كومبوس برغر"}, "COMBOS MAROCAINNE":{fr:"COMBOS MAROCAINNE",en:"MOROCCAN COMBOS",ar:"كومبوس مغربي"}
+ MAROCAINNE:{fr:"MAROCAINNE",en:"MOROCCAN",ar:"مغربي"}, ASIATIQUE:{fr:"ASIATIQUE",en:"ASIAN",ar:"آسيا"}, "COMBOS PASTICCIO":{fr:"COMBOS PASTICCIO",en:"PASTICCIO COMBOS",ar:"كومبوس باستيتشيو"}, "COMBOS SHAWARMA":{fr:"COMBOS SHAWARMA",en:"SHAWARMA COMBOS",ar:"كومبوس شاورما"}, "COMBOS PIZZA":{fr:"COMBOS PIZZA",en:"PIZZA COMBOS",ar:"كومبوس بيتزا"}, "COMBOS BURGER":{fr:"COMBOS BURGER",en:"BURGER COMBOS",ar:"كومبوس برغر"}, "COMBOS MAROCAINNE":{fr:"COMBOS MAROCAINNE",en:"MOROCCAN COMBOS",ar:"كومبوس مغربي"}
 };
 /* أسماء الأطباق الافتراضية (الأسماء المضافة من لوحة التحكم تبقى كما كُتبت) */
 const DISH_NAMES = {
@@ -578,7 +578,7 @@ function dishImg(n){
 }
 const E = {
     TACOS: "🌯", SANDWICHS: "🥖", BURGER: "🍔", SALADES: "🥗", PIZZA: "🍕", CHAWARMA: "🥙",
-    PASTICCIO: "🧀", "POULET RÔTI": "🍗", "JUS FRAIS": "🧃", "BOISSONS FROIDES": "🥤", BOISSONS: "💧", COMBOS: "🍱", MAROCAINNE: "🇲🇦", "COMBOS PASTICCIO": "🍱", "COMBOS SHAWARMA": "🍱", "COMBOS PIZZA": "🍱", "COMBOS BURGER": "🍱", "COMBOS MAROCAINNE": "🍱"
+    PASTICCIO: "🧀", "POULET RÔTI": "🍗", "JUS FRAIS": "🧃", "BOISSONS FROIDES": "🥤", BOISSONS: "💧", COMBOS: "🍱", MAROCAINNE: "🇲🇦", ASIATIQUE: "🥢", "COMBOS PASTICCIO": "🍱", "COMBOS SHAWARMA": "🍱", "COMBOS PIZZA": "🍱", "COMBOS BURGER": "🍱", "COMBOS MAROCAINNE": "🍱"
 };
 
 // الصور (مقتطعة من المنيو ومضمّنة في الملف)
@@ -902,15 +902,31 @@ function migrateRequestedMenuUpdates(m){
         const fi=m.MAROCAINNE.findIndex(it=>it[0]==="Nems Fruits de Mer");
         if(ni>=0&&fi>=0&&fi!==ni+1){const f=m.MAROCAINNE.splice(fi,1)[0];const newNi=m.MAROCAINNE.findIndex(it=>it[0]==="Nems Poulet");m.MAROCAINNE.splice(newNi+1,0,f);ch=true;}
     }
+    if(sortMenu(m))ch=true;
     return ch;
 }
-/* دمج قسم ASIATIQUE (إن وُجد في قائمة محفوظة) داخل MAROCAINNE ثم حذفه */
+/* قسم ASIATIQUE (آسيا): Nems Poulet 10، Nems Fruits de Mer 15، Soupe Vietnam — يُنقلون من MAROCAINNE */
 function migrateAsiaMerge(m){
-    if(!m||!Array.isArray(m.ASIATIQUE))return false;
-    if(!Array.isArray(m.MAROCAINNE)){m.MAROCAINNE=[];}
-    m.ASIATIQUE.forEach(it=>{if(!m.MAROCAINNE.some(x=>x[0]===it[0]))m.MAROCAINNE.push(it)});
-    delete m.ASIATIQUE;
-    return true;
+    if(!m)return false;
+    let ch=false;
+    const NAMES=["Nems Poulet","Nems Fruits de Mer","Soupe Vietnam","Bastilla Poulet Petite","Bastilla Poisson Petite"];
+    const old=Array.isArray(m.MAROCAINNE)?m.MAROCAINNE.filter(it=>NAMES.indexOf(it[0])>=0):[];
+    if(old.length){m.MAROCAINNE=m.MAROCAINNE.filter(it=>NAMES.indexOf(it[0])<0);ch=true;}
+    if(!Array.isArray(m.ASIATIQUE)){
+        const a=[],out={};let placed=false;
+        for(const k in m){out[k]=m[k];if(k==="MAROCAINNE"){out.ASIATIQUE=a;placed=true;}}
+        if(!placed)out.ASIATIQUE=a;
+        for(const k in m)delete m[k];
+        Object.assign(m,out);
+        ch=true;
+    }
+    old.forEach(it=>{if(!m.ASIATIQUE.some(x=>x[0]===it[0])){m.ASIATIQUE.push(it);ch=true;}});
+    const setA=(n,p)=>{const it=m.ASIATIQUE.find(x=>x[0]===n);if(!it){m.ASIATIQUE.push([n,p]);ch=true;}else if(JSON.stringify(it[1])!==JSON.stringify(p)){it[1]=p;ch=true;}};
+    setA("Nems Poulet",10);
+    setA("Nems Fruits de Mer",15);
+    setA("Bastilla Poulet Petite",15);
+    setA("Bastilla Poisson Petite",20);
+    return ch;
 }
 /* إضافة قسم COMBOS في آخر القائمة إن لم يكن موجوداً */
 function migrateCombos(m){
