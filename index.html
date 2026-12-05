@@ -431,7 +431,7 @@ const DISH_NAMES = {
  "Pizza 4 Saisons":["Four Seasons Pizza", "بيتزا الفصول الأربعة"],
  "Pizza Végétarienne":["Vegetarian Pizza", "بيتزا نباتية"],
  "Pizza 4 Fromages":["Four Cheese Pizza", "بيتزا 4 أجبان"],
- "Pizza Fruits de Mer":["Seafood Pizza", "بيتزا فواكه البحر"],
+ "Pizza Fruits de Mer":["Seafood Pizza", "بيتزا فواكه البحر"], "Pizza Margherita":["Margherita Pizza", "بيتزا مارغاريتا"],
  "Shawarma Normal":["Classic Shawarma", "شاورما عادية"],
  "Shawarma Mixte":["Mixed Shawarma", "شاورما مشكلة"],
  "Assiette Shawarma":["Shawarma Plate", "طبق شاورما"],
@@ -439,7 +439,7 @@ const DISH_NAMES = {
  "Shawarma Arabe":["Arabic Shawarma", "شاورما عربية"],
  "Pasticcio Poulet":["Chicken Pasticcio", "باستيتشيو دجاج"],
  "Pasticcio Viande Hachée":["Minced Beef Pasticcio", "باستيتشيو لحم مفروم"],
- "Pasticcio Mixte":["Mixed Pasticcio", "باستيتشيو مشكل"],
+ "Pasticcio Mixte":["Mixed Pasticcio", "باستيتشيو مشكل"], "Pasticcio Fruits de Mer":["Seafood Pasticcio", "باستيتشيو فواكه البحر"],
  "¼ de Poulet":["¼ Chicken", "ربع دجاجة"],
  "½ de Poulet":["½ Chicken", "نصف دجاجة"],
  "Poulet Entier":["Whole Chicken", "دجاجة كاملة"],
@@ -623,13 +623,13 @@ const defaultMenu = {
     ],
     PIZZA: [
         ["Pizza Zaz", [25, 30, 35]], ["Pizza Poulet", [20, 30, 35]], ["Pizza Viande Hachée", [20, 30, 35]], ["Pizza 4 Saisons", [25, 30, 35]],
-        ["Pizza 4 Fromages", [20, 25, 30]], ["Pizza Fruits de Mer", [30, 35, 40]], ["Pizza Thon", [20, 25, 30]]
+        ["Pizza 4 Fromages", [20, 25, 30]], ["Pizza Fruits de Mer", [30, 35, 40]], ["Pizza Thon", [20, 25, 30]], ["Pizza Margherita", [20, 25, 30]]
     ],
     CHAWARMA: [
         ["Shawarma Normal", 20], ["Shawarma Mixte", 25], ["Assiette Shawarma", 30], ["Shawarma Sarouk", 35], ["Shawarma Zaz", 35]
     ],
     PASTICCIO: [
-        ["Pasticcio Poulet", 25], ["Pasticcio Viande Hachée", 25], ["Pasticcio Mixte", 30]
+        ["Pasticcio Poulet", 25], ["Pasticcio Viande Hachée", 25], ["Pasticcio Mixte", 30], ["Pasticcio Fruits de Mer", 40]
     ],
     "POULET RÔTI": [
         ["¼ de Poulet", 30], ["½ de Poulet", 60], ["Poulet Entier", 120]
@@ -938,13 +938,23 @@ function migrateRemoveAsia(m){
     });
     return ch;
 }
+/* إضافة: Pasticcio Fruits de Mer بـ 40 في PASTICCIO و Pizza Margherita (20/25/30) في PIZZA — تُضاف فقط إن لم تكن موجودة */
+function migrateAddPasticcioPizza(m){
+    if(!m)return false;
+    let ch=false;
+    const add=(cat,name,price)=>{if(!Array.isArray(m[cat]))return;if(!m[cat].some(x=>x[0]===name)){m[cat].push([name,price]);ch=true;}};
+    add("PASTICCIO","Pasticcio Fruits de Mer",40);
+    add("PIZZA","Pizza Margherita",[20,25,30]);
+    if(ch)sortMenu(m);
+    return ch;
+}
 /* إضافة قسم COMBOS في آخر القائمة إن لم يكن موجوداً */
 function migrateCombos(m){
     if(!m||m.COMBOS)return false;
     m.COMBOS=[["Combos Tacos",35,"Tacos, frites, boisson"]];
     return true;
 }
-if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateRemoveAsia(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)|migrateRequestedMenuUpdates(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
+if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateRemoveAsia(M)|migrateAddPasticcioPizza(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)|migrateRequestedMenuUpdates(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
 
 let currentCategory = Object.keys(M)[0];
 let cart = [];
@@ -1501,7 +1511,7 @@ renderOpenStatus();setInterval(renderOpenStatus,60000);
       const m=JSON.parse(d);
       if(!m||typeof m!=="object"||!Object.keys(m).length)return;
       M=m;
-      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c23=migrateRemoveAsia(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22||c23){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
+      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c23=migrateRemoveAsia(M),c24=migrateAddPasticcioPizza(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22||c23||c24){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
       try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}
       if(!(currentCategory in M))currentCategory=Object.keys(M)[0];
       renderNav();renderMain();
