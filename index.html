@@ -401,7 +401,7 @@ const CAT_NAMES = {
  "POULET RÔTI":{fr:"POULET À LA DGHMIRA",en:"CHICKEN WITH DGHMIRA",ar:"دجاج بالدغميرة"}, "JUS FRAIS":{fr:"JUS FRAIS",en:"FRESH JUICES",ar:"عصائر طبيعية"},
  "BOISSONS FROIDES":{fr:"BOISSONS FROIDES",en:"COLD DRINKS",ar:"مشروبات باردة"}, BOISSONS:{fr:"EAU MINERALE",en:"MINERAL WATER",ar:"ماء معدني"},
  COMBOS:{fr:"COMBOS",en:"COMBOS",ar:"كومبوس"},
- MAROCAINNE:{fr:"MAROCAINNE",en:"MOROCCAN",ar:"مغربي"}, ASIATIQUE:{fr:"ASIATIQUE",en:"ASIAN",ar:"آسيا"}, "COMBOS PASTICCIO":{fr:"COMBOS PASTICCIO",en:"PASTICCIO COMBOS",ar:"كومبوس باستيتشيو"}, "COMBOS SHAWARMA":{fr:"COMBOS SHAWARMA",en:"SHAWARMA COMBOS",ar:"كومبوس شاورما"}, "COMBOS PIZZA":{fr:"COMBOS PIZZA",en:"PIZZA COMBOS",ar:"كومبوس بيتزا"}, "COMBOS BURGER":{fr:"COMBOS BURGER",en:"BURGER COMBOS",ar:"كومبوس برغر"}, "COMBOS MAROCAINNE":{fr:"COMBOS MAROCAINNE",en:"MOROCCAN COMBOS",ar:"كومبوس مغربي"}
+ MAROCAINNE:{fr:"MAROCAINNE",en:"MOROCCAN",ar:"مغربي"}, ASIATIQUE:{fr:"ASIATIQUE",en:"ASIAN",ar:"آسياتيك"}, "COMBOS PASTICCIO":{fr:"COMBOS PASTICCIO",en:"PASTICCIO COMBOS",ar:"كومبوس باستيتشيو"}, "COMBOS SHAWARMA":{fr:"COMBOS SHAWARMA",en:"SHAWARMA COMBOS",ar:"كومبوس شاورما"}, "COMBOS PIZZA":{fr:"COMBOS PIZZA",en:"PIZZA COMBOS",ar:"كومبوس بيتزا"}, "COMBOS BURGER":{fr:"COMBOS BURGER",en:"BURGER COMBOS",ar:"كومبوس برغر"}, "COMBOS MAROCAINNE":{fr:"COMBOS MAROCAINNE",en:"MOROCCAN COMBOS",ar:"كومبوس مغربي"}
 };
 /* أسماء الأطباق الافتراضية (الأسماء المضافة من لوحة التحكم تبقى كما كُتبت) */
 const DISH_NAMES = {
@@ -928,13 +928,23 @@ function migrateAsiaMerge(m){
     setA("Bastilla Poisson Petite",20);
     return ch;
 }
+/* حذف قسم "آسيا" القديم (ASIA/ASIE/آسيا) وإبقاء قسم ASIATIQUE */
+function migrateRemoveAsia(m){
+    if(!m)return false;
+    let ch=false;
+    Object.keys(m).forEach(k=>{
+        if(k==="ASIATIQUE")return;
+        if(/^\s*(asia|asie|آسيا|اسيا|أسيا)\s*$/i.test(k)){delete m[k];ch=true;}
+    });
+    return ch;
+}
 /* إضافة قسم COMBOS في آخر القائمة إن لم يكن موجوداً */
 function migrateCombos(m){
     if(!m||m.COMBOS)return false;
     m.COMBOS=[["Combos Tacos",35,"Tacos, frites, boisson"]];
     return true;
 }
-if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)|migrateRequestedMenuUpdates(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
+if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateRemoveAsia(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)|migrateRequestedMenuUpdates(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
 
 let currentCategory = Object.keys(M)[0];
 let cart = [];
@@ -1491,7 +1501,7 @@ renderOpenStatus();setInterval(renderOpenStatus,60000);
       const m=JSON.parse(d);
       if(!m||typeof m!=="object"||!Object.keys(m).length)return;
       M=m;
-      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
+      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c23=migrateRemoveAsia(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22||c23){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
       try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}
       if(!(currentCategory in M))currentCategory=Object.keys(M)[0];
       renderNav();renderMain();
