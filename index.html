@@ -717,6 +717,11 @@ function migratePizzaPrices(m){
     return true;
 }
 let M = savedMenu ? JSON.parse(savedMenu) : defaultMenu;
+/* حماية الأثمنة التي يعدّلها المالك: بعد أول نشر من لوحة التعديل، لا تُرجعها التحديثات الآلية القديمة */
+var PRICE_LOCK=false;try{PRICE_LOCK=!!localStorage.getItem("zaz_price_lock");}catch(e){}
+function zazSnap(m){const o={};for(const c in m){if(!Array.isArray(m[c]))continue;m[c].forEach(it=>{o[c+"|"+it[0]]=JSON.parse(JSON.stringify(it[1]));});}return o;}
+function zazRestore(m,o){let ch=false;for(const c in m){if(!Array.isArray(m[c]))continue;m[c].forEach(it=>{const k=c+"|"+it[0];if(k in o&&JSON.stringify(it[1])!==JSON.stringify(o[k])){it[1]=JSON.parse(JSON.stringify(o[k]));ch=true;}});}return ch;}
+const _SNAP0=PRICE_LOCK?zazSnap(M):null;
 /* ترحيل الشاورما: أسعار 20/25/30 + إضافة صاروخ 35 وعربية 40 */
 function migrateShawarma(m){
     if(!m||!Array.isArray(m.CHAWARMA))return false;
@@ -951,6 +956,7 @@ function migrateCombos(m){
     return true;
 }
 if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)|migrateRequestedMenuUpdates(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
+if(_SNAP0)zazRestore(M,_SNAP0);
 
 let currentCategory = Object.keys(M)[0];
 let cart = [];
@@ -1499,12 +1505,14 @@ renderOpenStatus();setInterval(renderOpenStatus,60000);
 // تحميل القائمة من السحابة (Firebase) وتحديث العرض
 (function loadCloudMenu(){
   try{
-    fetch(CLOUD_URL+"/menu_v4.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+    Promise.all([fetch(CLOUD_URL+"/menu_v4.json",{cache:"no-store"}).then(r=>r.json()),fetch(CLOUD_URL+"/price_lock.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>null)]).then(([d,lk])=>{
+      if(lk){PRICE_LOCK=true;try{localStorage.setItem("zaz_price_lock","1");}catch(e){}}
       if(typeof d!=="string")return;
       const m=JSON.parse(d);
       if(!m||typeof m!=="object"||!Object.keys(m).length)return;
       M=m;
-      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
+      const SNAP=PRICE_LOCK?zazSnap(M):null;
+      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(SNAP)zazRestore(M,SNAP);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
       try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}
       if(!(currentCategory in M))currentCategory=Object.keys(M)[0];
       renderNav();renderMain();
@@ -2720,6 +2728,183 @@ function syncCombos(){
   }, {passive:true});
 
   document.addEventListener('touchcancel', function(){ tracking = false; }, {passive:true});
+})();
+</script>
+
+<!-- ===== لوحة تعديل الأثمنة (للمالك فقط) ===== -->
+<style>
+.za-hide{display:none!important}
+#zaGear{position:absolute;top:12px;left:10px;z-index:3;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid var(--gold);background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:.45}
+#zaGear:hover,#zaGear:focus-visible{opacity:1}
+@media (max-width:640px){#zaGear{top:10px;left:6px;width:32px;height:32px;font-size:14px}}
+#zaAdmin{position:fixed;inset:0;z-index:1000;background:#0b0b0b;color:#fff;display:flex;flex-direction:column;font-family:system-ui,Segoe UI,Roboto,sans-serif;direction:rtl}
+#zaAdmin *{box-sizing:border-box}
+.za-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#161616;border-bottom:2px solid var(--green,#16a34a);font-size:18px}
+.za-top button{background:#333;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:16px;font-weight:700;cursor:pointer}
+.za-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px}
+.za-pin{max-width:320px;margin:12vh auto 0;text-align:center}
+.za-pin input{width:100%;font-size:26px;text-align:center;letter-spacing:8px;padding:12px;border-radius:12px;border:2px solid #444;background:#111;color:#fff;margin:12px 0}
+.za-btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:800;color:#fff;background:var(--green,#16a34a);cursor:pointer}
+.za-btn:disabled{opacity:.55}
+.za-err{color:#ff8a8a;font-weight:700;min-height:24px}
+.za-help{background:#14261b;border:1px solid #1f5a35;border-radius:12px;padding:10px 12px;line-height:1.8;margin:0 0 10px;font-size:15px}
+#zaSearch{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid #444;background:#111;color:#fff;margin-bottom:6px}
+.za-cat{position:sticky;top:-12px;background:#0b0b0b;color:var(--gold,#e10600);font-weight:800;font-size:17px;margin:16px 0 6px;padding:6px 0;border-bottom:2px solid var(--gold,#e10600);direction:ltr;text-align:left}
+.za-row{background:#171717;border-radius:12px;padding:10px;margin-bottom:8px}
+.za-name{font-weight:700;direction:ltr;text-align:left;margin-bottom:8px;overflow-wrap:anywhere}
+.za-inputs{display:flex;gap:8px;flex-wrap:wrap}
+.za-inputs label{display:flex;flex-direction:column;align-items:center;font-size:12px;opacity:.95;gap:3px;flex:1;min-width:76px;max-width:140px}
+.za-inputs input{width:100%;font-size:20px;font-weight:700;text-align:center;padding:10px 4px;border-radius:10px;border:2px solid #444;background:#0b0b0b;color:#fff}
+.za-inputs input.za-ch{border-color:#22c55e;background:#10301c}
+.za-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#161616;border-top:2px solid var(--green,#16a34a)}
+#zaCount{display:block;text-align:center;margin-bottom:8px;font-weight:700;min-height:22px}
+#zaMsg{margin-bottom:8px;border-radius:10px;padding:10px;font-weight:700;text-align:center;line-height:1.6}
+#zaMsg.ok{background:#14532d;border:1px solid #22c55e}
+#zaMsg.bad{background:#7f1d1d;border:1px solid #ff5252}
+</style>
+<div id="zaAdmin" class="za-hide" role="dialog" aria-modal="true" aria-label="تعديل الأثمنة">
+  <div class="za-top"><b>🛠️ تعديل الأثمنة</b><button type="button" id="zaClose">✖ إغلاق</button></div>
+  <div id="zaPinView" class="za-body">
+    <div class="za-pin">
+      <div style="font-size:48px">🔒</div>
+      <div style="font-weight:700">أدخل الرمز السري</div>
+      <input id="zaPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="الرمز السري">
+      <div id="zaPinErr" class="za-err"></div>
+      <button type="button" class="za-btn" id="zaPinGo">دخول</button>
+    </div>
+  </div>
+  <div id="zaEditView" class="za-hide" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="za-body" id="zaScroll">
+      <p class="za-help">① غيّر الثمن في الخانة (تتلوّن بالأخضر) &nbsp;②&nbsp; اضغط الزر الأخضر في الأسفل.<br>الأثمنة الجديدة تظهر عند <b>كل الزبائن وعلى كل الأجهزة</b>.</p>
+      <input id="zaSearch" type="search" placeholder="🔍 ابحث عن طبق (مثال: tacos)" autocomplete="off">
+      <div id="zaList"></div>
+    </div>
+    <div class="za-foot">
+      <div id="zaMsg" class="za-hide"></div>
+      <span id="zaCount"></span>
+      <button type="button" class="za-btn" id="zaSave" disabled>✅ نشر الأثمنة لجميع الأجهزة</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ZA_PIN="7391"; /* ← غيّر الرمز السري هنا */
+  var $=function(i){return document.getElementById(i)};
+  var base=null, fails=0, lockedUntil=0;
+  var NAMES={1:[""],2:["صغير","كبير"],3:["صغير","وسط","كبير"]};
+
+  /* زر ⚙️ صغير في أعلى الصفحة (+ الرابط #admin) */
+  var hd=document.querySelector("header");
+  if(hd){var g=document.createElement("button");g.type="button";g.id="zaGear";g.textContent="⚙️";g.setAttribute("aria-label","Admin");g.onclick=openAdmin;hd.appendChild(g);}
+  if(location.hash==="#admin")openAdmin();
+  window.addEventListener("hashchange",function(){if(location.hash==="#admin")openAdmin()});
+  $("zaClose").onclick=closeAdmin;
+  $("zaPinGo").onclick=checkPin;
+  $("zaPin").addEventListener("keydown",function(e){if(e.key==="Enter")checkPin()});
+  $("zaSearch").addEventListener("input",filter);
+  $("zaSave").onclick=publish;
+
+  function openAdmin(){
+    $("zaAdmin").classList.remove("za-hide");
+    $("zaPinView").classList.remove("za-hide");$("zaEditView").classList.add("za-hide");
+    $("zaPin").value="";$("zaPinErr").textContent="";
+    setTimeout(function(){try{$("zaPin").focus()}catch(e){}},50);
+  }
+  function closeAdmin(){
+    $("zaAdmin").classList.add("za-hide");base=null;
+    if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search);
+  }
+  function checkPin(){
+    var now=Date.now();
+    if(now<lockedUntil){$("zaPinErr").textContent="حاول بعد "+Math.ceil((lockedUntil-now)/1000)+" ثانية";return}
+    if($("zaPin").value===ZA_PIN){fails=0;loadFresh();return}
+    fails++;$("zaPinErr").textContent="❌ الرمز غير صحيح";$("zaPin").value="";
+    if(fails>=5){lockedUntil=now+30000;fails=0}
+  }
+  /* نجلب آخر نسخة من السحابة قبل التعديل حتى لا نكتب فوق بيانات أحدث */
+  function loadFresh(){
+    $("zaPinErr").textContent="⏳ جارٍ التحميل…";
+    fetch(CLOUD_URL+"/menu_v4.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      var m=null;
+      if(typeof d==="string"){try{m=JSON.parse(d)}catch(e){}}
+      if(!m||typeof m!=="object"||!Object.keys(m).length)m=JSON.parse(JSON.stringify(M));
+      base=m;buildList();
+      $("zaPinView").classList.add("za-hide");$("zaEditView").classList.remove("za-hide");
+      $("zaMsg").classList.add("za-hide");
+    }).catch(function(){$("zaPinErr").textContent="⚠️ لا يوجد اتصال بالإنترنت. لا يمكن التعديل الآن."});
+  }
+  function buildList(){
+    var box=$("zaList");box.innerHTML="";$("zaSearch").value="";
+    Object.keys(base).forEach(function(c){
+      var h=document.createElement("div");h.className="za-cat";h.textContent=c;h.dataset.c=c;box.appendChild(h);
+      base[c].forEach(function(it,i){
+        var row=document.createElement("div");row.className="za-row";row.dataset.c=c;
+        row.dataset.q=(c+" "+it[0]).toLowerCase();
+        var n=document.createElement("div");n.className="za-name";n.textContent=it[0];row.appendChild(n);
+        var wrap=document.createElement("div");wrap.className="za-inputs";
+        var arr=Array.isArray(it[1])?it[1]:[it[1]];
+        arr.forEach(function(pr,k){
+          var lb=document.createElement("label");
+          var t=document.createElement("span");
+          t.textContent=(NAMES[arr.length]||[])[k]||("#"+(k+1));
+          if(arr.length===1)t.textContent="الثمن (DH)";
+          var inp=document.createElement("input");
+          inp.type="number";inp.inputMode="decimal";inp.min="0";inp.step="0.5";inp.value=pr;
+          inp.dataset.c=c;inp.dataset.i=i;inp.dataset.k=k;inp.dataset.orig=String(pr);
+          inp.addEventListener("input",refresh);
+          lb.appendChild(t);lb.appendChild(inp);wrap.appendChild(lb);
+        });
+        row.appendChild(wrap);box.appendChild(row);
+      });
+    });
+    refresh();
+  }
+  function changed(){
+    return Array.prototype.filter.call($("zaList").querySelectorAll("input"),function(i){return i.value!==i.dataset.orig});
+  }
+  function refresh(){
+    var ch=0;
+    $("zaList").querySelectorAll("input").forEach(function(i){
+      var d=i.value!==i.dataset.orig;i.classList.toggle("za-ch",d);if(d)ch++;
+    });
+    $("zaCount").textContent=ch?("✏️ عدد التعديلات: "+ch):"لم تغيّر أي ثمن بعد";
+    $("zaSave").disabled=!ch;
+  }
+  function filter(){
+    var q=$("zaSearch").value.trim().toLowerCase();
+    var vis={};
+    $("zaList").querySelectorAll(".za-row").forEach(function(r){
+      var show=!q||r.dataset.q.indexOf(q)>-1;r.classList.toggle("za-hide",!show);
+      if(show)vis[r.dataset.c]=1;
+    });
+    $("zaList").querySelectorAll(".za-cat").forEach(function(h){h.classList.toggle("za-hide",!vis[h.dataset.c])});
+  }
+  function msg(t,ok){var m=$("zaMsg");m.textContent=t;m.className=ok?"ok":"bad"}
+  function publish(){
+    var list=changed(),bad=false;
+    list.forEach(function(i){var v=parseFloat(i.value);if(isNaN(v)||v<0)bad=true});
+    if(bad){msg("⚠️ يوجد ثمن فارغ أو غير صحيح. صحّحه ثم أعد المحاولة.",false);return}
+    var draft=JSON.parse(JSON.stringify(base));
+    list.forEach(function(i){
+      var c=i.dataset.c,idx=+i.dataset.i,k=+i.dataset.k,v=parseFloat(i.value);
+      if(!draft[c]||!draft[c][idx])return;
+      if(Array.isArray(draft[c][idx][1]))draft[c][idx][1][k]=v;else draft[c][idx][1]=v;
+    });
+    var btn=$("zaSave");btn.disabled=true;btn.textContent="⏳ جارٍ النشر…";
+    fetch(CLOUD_URL+"/menu_v4.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(JSON.stringify(draft))})
+    .then(function(r){if(!r.ok)throw 0;
+      /* علامة تمنع التحديثات الآلية القديمة من إرجاع الأثمنة */
+      return fetch(CLOUD_URL+"/price_lock.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"});
+    }).then(function(r){if(!r.ok)throw 0;
+      base=draft;M=JSON.parse(JSON.stringify(draft));PRICE_LOCK=true;
+      try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));localStorage.setItem("zaz_price_lock","1")}catch(e){}
+      try{if(!(currentCategory in M))currentCategory=Object.keys(M)[0];renderNav();renderMain()}catch(e){}
+      list.forEach(function(i){i.dataset.orig=i.value});refresh();
+      msg("✅ تم النشر! الأثمنة الجديدة ستظهر لكل الزبائن عند فتح الموقع أو تحديث الصفحة.",true);
+    }).catch(function(){
+      msg("❌ لم يتم النشر. تحقق من الإنترنت ثم أعد الضغط (لم يتغيّر شيء عند الزبائن).",false);
+    }).then(function(){btn.textContent="✅ نشر الأثمنة لجميع الأجهزة";refresh()});
+  }
 })();
 </script>
 
