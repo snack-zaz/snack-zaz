@@ -665,7 +665,7 @@ const defaultMenu = {
 };
 
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hide"),2500);}
-const CLOUD_URL="https://snack-zazz-default-rtdb.europe-west1.firebasedatabase.app";
+const CLOUD_URL="https://snack-zaz-default-rtdb.europe-west1.firebasedatabase.app";
 function store(v,quiet){try{sortMenu(v);}catch(e){}try{buildBulkEditor();}catch(e){}try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(v));}catch(e){}
 try{if(window.zazSave&&(!quiet||window.zazAcc.owner()))window.zazSave("menu_v4",JSON.stringify(v)).catch(e=>{try{toast(e==="owner"?"حُفظ على هذا الجهاز فقط. سجّل الدخول بحساب المالك للنشر":"تعذر الحفظ على السحابة، تحقق من الإنترنت");}catch(x){}});}catch(e){}}
 let savedMenu=null;try{savedMenu=localStorage.getItem("yassinos_custom_menu_v4");}catch(e){}
@@ -2980,7 +2980,7 @@ function loyaltyHTML(){
 </style>
 <script>
 /* ===== ← ضع هنا القيمتين من لوحة Firebase ===== */
-var ZAZ_API_KEY="AIzaSyBPFwFQbb6d5wmHG5IAmPAjf-3ZfSSivr70";
+var ZAZ_API_KEY="AIzaSyBPFwFQb6d5wmHG5IAaPAjf-3ZfSSivr70";     /* Web API Key */
 var ZAZ_OWNER_UID="xyhxEH27yDSeC56RFtCykySOC6F2";   /* معرّف حسابك أنت (صاحب المحل) */
 
 (function(){
