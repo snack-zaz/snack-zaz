@@ -666,8 +666,8 @@ const defaultMenu = {
 
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add("hide"),2500);}
 const CLOUD_URL="https://snack-zazz-default-rtdb.europe-west1.firebasedatabase.app";
-function store(v){try{sortMenu(v);}catch(e){}try{buildBulkEditor();}catch(e){}try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(v));}catch(e){}
-try{fetch(CLOUD_URL+"/menu_v4.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(JSON.stringify(v))}).then(r=>{if(!r.ok)throw 0;}).catch(()=>{try{toast("تعذر الحفظ على السحابة، تحقق من الإنترنت");}catch(e){}});}catch(e){}}
+function store(v,quiet){try{sortMenu(v);}catch(e){}try{buildBulkEditor();}catch(e){}try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(v));}catch(e){}
+try{if(window.zazSave&&(!quiet||window.zazAcc.owner()))window.zazSave("menu_v4",JSON.stringify(v)).catch(e=>{try{toast(e==="owner"?"حُفظ على هذا الجهاز فقط. سجّل الدخول بحساب المالك للنشر":"تعذر الحفظ على السحابة، تحقق من الإنترنت");}catch(x){}});}catch(e){}}
 let savedMenu=null;try{savedMenu=localStorage.getItem("yassinos_custom_menu_v4");}catch(e){}
 /* ترحيل قسم التاكوس: حذف Saucisse، 3 أحجام (Petit / Moyenne (M) / Grand=35)، إضافة Fruit de Mer و Zaz */
 function migrateTacos(m){
@@ -1514,7 +1514,7 @@ renderOpenStatus();setInterval(renderOpenStatus,60000);
       if(!m||typeof m!=="object"||!Object.keys(m).length)return;
       M=m;
       const SNAP=PRICE_LOCK?zazSnap(M):null;
-      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(SNAP)zazRestore(M,SNAP);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22){store(M);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
+      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(SNAP)zazRestore(M,SNAP);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22){store(M,true);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
       try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}
       if(!(currentCategory in M))currentCategory=Object.keys(M)[0];
       renderNav();renderMain();
@@ -2895,17 +2895,19 @@ function syncCombos(){
       if(Array.isArray(draft[c][idx][1]))draft[c][idx][1][k]=v;else draft[c][idx][1]=v;
     });
     var btn=$("zaSave");btn.disabled=true;btn.textContent="⏳ جارٍ النشر…";
-    fetch(CLOUD_URL+"/menu_v4.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(JSON.stringify(draft))})
-    .then(function(r){if(!r.ok)throw 0;
+    var save=window.zazSave||function(){return Promise.reject("owner")};
+    save("menu_v4",JSON.stringify(draft))
+    .then(function(){
       /* علامة تمنع التحديثات الآلية القديمة من إرجاع الأثمنة */
-      return fetch(CLOUD_URL+"/price_lock.json",{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"});
-    }).then(function(r){if(!r.ok)throw 0;
+      return save("price_lock",true);
+    }).then(function(){
       base=draft;M=JSON.parse(JSON.stringify(draft));PRICE_LOCK=true;
       try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));localStorage.setItem("zaz_price_lock","1")}catch(e){}
       try{if(!(currentCategory in M))currentCategory=Object.keys(M)[0];renderNav();renderMain()}catch(e){}
       list.forEach(function(i){i.dataset.orig=i.value});refresh();
       msg("✅ تم النشر! الأثمنة الجديدة ستظهر لكل الزبائن عند فتح الموقع أو تحديث الصفحة.",true);
-    }).catch(function(){
+    }).catch(function(e){
+      if(e==="owner"){msg("❌ لم يتم النشر. سجّل الدخول بحساب المالك من «حسابي» ثم أعد الضغط.",false);return}
       msg("❌ لم يتم النشر. تحقق من الإنترنت ثم أعد الضغط (لم يتغيّر شيء عند الزبائن).",false);
     }).then(function(){btn.textContent="✅ نشر الأثمنة لجميع الأجهزة";refresh()});
   }
@@ -2979,7 +2981,7 @@ function loyaltyHTML(){
 <script>
 /* ===== ← ضع هنا القيمتين من لوحة Firebase ===== */
 var ZAZ_API_KEY="";     /* Web API Key */
-var ZAZ_OWNER_UID="";   /* معرّف حسابك أنت (صاحب المحل) */
+var ZAZ_OWNER_UID="xyhxEH27yDSeC56RFtCykySOC6F2";   /* معرّف حسابك أنت (صاحب المحل) */
 
 (function(){
 var ON=!!ZAZ_API_KEY, KEY='zaz_auth', ses=null, token='', exp=0, me={profile:{},stamps:0};
@@ -2987,6 +2989,11 @@ try{ses=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 var rawFetch=window.fetch.bind(window);
 function owner(){return !!(ses&&ZAZ_OWNER_UID&&ses.uid===ZAZ_OWNER_UID)}
 window.zazAcc={on:ON,owner:owner,open:function(){show()}};
+/* الحفظ المصادَق للقائمة وقفل الأثمنة: المالك فقط */
+window.zazSave=function(path,data){
+  if(!ON||!owner())return Promise.reject("owner");
+  return db(path,"PUT",data);
+};
 if(!ON)return;   /* دون مفتاح يبقى الموقع كما كان */
 
 var TX={
