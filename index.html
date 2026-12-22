@@ -3102,7 +3102,12 @@ function ownerView(){
       var q=$('accQ').value.trim().toLowerCase(),L=$('accL');L.innerHTML='';
       Object.keys(all).filter(function(id){var p=all[id].profile||{};return id!==ZAZ_OWNER_UID&&((p.name||'')+' '+(p.phone||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return String((all[a].profile||{}).name||'').localeCompare(String((all[b].profile||{}).name||''))}).forEach(function(id){
         var u=all[id],n=u.stamps||0,full=n>=LOYALTY.GOAL,row=document.createElement('div');row.className='row';
-        row.innerHTML='<span>'+escHtml((u.profile||{}).name||'—')+'<br><small dir="ltr">'+escHtml((u.profile||{}).phone||'')+'</small><br>'+n+'/'+LOYALTY.GOAL+'</span><button type="button" class="b">'+(full?'🎁 سلّمت الهدية':'+1 ختم')+'</button>';
+        row.innerHTML='<span>'+escHtml((u.profile||{}).name||'—')+'<br><small dir="ltr">'+escHtml((u.profile||{}).phone||'')+'</small><br>'+n+'/'+LOYALTY.GOAL+'</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b">'+(full?'🎁 سلّمت الهدية':'+1 ختم')+'</button><button type="button" class="b" style="background:#444"'+(n>0?'':' disabled')+'>−1 ختم</button></span>';
+        row.querySelectorAll('button')[1].onclick=function(){
+          if(!confirm('حذف ختم من '+((u.profile||{}).name||'—')+'؟'))return;
+          this.disabled=true;var v=Math.max(n-1,0);
+          db('users/'+id+'/stamps','PUT',v).then(function(){u.stamps=v;draw()}).catch(function(){toast(x('err'));draw()});
+        };
         row.querySelector('button').onclick=function(){
           if(!confirm((full?'تسليم الهدية لـ ':'إضافة ختم لـ ')+((u.profile||{}).name||'—')+'؟'))return;
           this.disabled=true;var v=full?0:n+1;
