@@ -759,7 +759,7 @@ function migrateSandwich(m){
     m.SANDWICHS=[["Sandwich Plat",[30,40]],["Sandwich",[20,25,30]]];
     return true;
 }
-migrateTacos(M);migratePizza(M);migratePizzaPrices(M);migrateShawarma(M);migratePasticcio(M);migrateBurger(M);migrateSandwich(M);
+if(!PRICE_LOCK){migrateTacos(M);migratePizza(M);migratePizzaPrices(M);migrateShawarma(M);migratePasticcio(M);migrateBurger(M);migrateSandwich(M);}
 /* ترحيل أسعار الدجاج: مرة واحدة (¼ 30، ½ 60، كامل 120) */
 function migratePouletPrices(m){
     const k="POULET RÔTI";
@@ -771,7 +771,7 @@ function migratePouletPrices(m){
     m[k].forEach(it=>{if(P[it[0]]!==undefined&&it[1]!==P[it[0]]){it[1]=P[it[0]];ch=true;}});
     return ch;
 }
-migratePouletPrices(M);
+if(!PRICE_LOCK)migratePouletPrices(M);
 /* ترحيل السلطات: مرة واحدة (Zaz 30، Variée 25، Marocaine 10) */
 function migrateSalades(m){
     if(!m||!Array.isArray(m.SALADES))return false;
@@ -780,7 +780,7 @@ function migrateSalades(m){
     m.SALADES=[["Salade Zaz",30],["Salade Variée",25],["Salade Marocaine",10]];
     return true;
 }
-migrateSalades(M);
+if(!PRICE_LOCK)migrateSalades(M);
 /* حذف قسم FRITES نهائياً من القوائم المحفوظة */
 function migrateRemoveFrites(m){
     if(!m)return false;
@@ -955,7 +955,7 @@ function migrateCombos(m){
     m.COMBOS=[["Combos Tacos",35,"Tacos, frites, boisson"]];
     return true;
 }
-if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)|migrateRequestedMenuUpdates(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
+if(!PRICE_LOCK)if(migrateRemoveFrites(M)|migrateCombos(M)|migrateMarocainne(M)|migrateAsiaMerge(M)|migrateComboPasticcio(M)|migrateComboShawarma(M)|migrateComboPizza(M)|migrateComboBurger(M)|migrateComboMarocainne(M)|migrateSodaJus(M)|migrateWater(M)|sortMenu(M)|migrateRequestedMenuUpdates(M)){try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}}
 if(_SNAP0)zazRestore(M,_SNAP0);
 
 let currentCategory = Object.keys(M)[0];
@@ -1514,7 +1514,7 @@ renderOpenStatus();setInterval(renderOpenStatus,60000);
       if(!m||typeof m!=="object"||!Object.keys(m).length)return;
       M=m;
       const SNAP=PRICE_LOCK?zazSnap(M):null;
-      {const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(SNAP)zazRestore(M,SNAP);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22){store(M,true);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
+      if(PRICE_LOCK)sortMenu(M);else{const c1=migrateTacos(M),c2=migratePizza(M),c3=migratePizzaPrices(M),c4=migrateShawarma(M),c5=migratePasticcio(M),c6=migrateBurger(M),c7=migrateSandwich(M),c8=migratePouletPrices(M),c9=migrateSalades(M),c10=migrateRemoveFrites(M),c11=migrateCombos(M),c12=migrateMarocainne(M),c14=migrateAsiaMerge(M),c15=migrateComboPasticcio(M),c16=migrateComboShawarma(M),c17=migrateComboPizza(M),c18=migrateComboBurger(M),c19=migrateComboMarocainne(M),c20=migrateSodaJus(M),c21=migrateWater(M),c13=sortMenu(M),c22=migrateRequestedMenuUpdates(M);if(SNAP)zazRestore(M,SNAP);if(c1||c2||c3||c4||c5||c6||c7||c8||c9||c10||c11||c12||c13||c14||c15||c16||c17||c18||c19||c20||c21||c22){store(M,true);}try{localStorage.setItem("pizza_prices_v5","1");localStorage.setItem("pasticcio_prices_v1","1");localStorage.setItem("burger_prices_v1","1");localStorage.setItem("sandwich_menu_v1","1");localStorage.setItem("poulet_prices_v1","1");localStorage.setItem("salades_v1","1");}catch(e){}}
       try{localStorage.setItem("yassinos_custom_menu_v4",JSON.stringify(M));}catch(e){}
       if(!(currentCategory in M))currentCategory=Object.keys(M)[0];
       renderNav();renderMain();
@@ -3101,9 +3101,10 @@ function show(){
 }
 /* لوحة صاحب المحل: ابحث برقم الهاتف وأضف ختماً بعد استلام الطلب والدفع */
 function ownerView(){
-  box('<h2>🛠️ لوحة صاحب المحل</h2><input id="accQ" type="search" placeholder="رقم هاتف الزبون أو اسمه"><div id="accL">⏳</div><button type="button" class="b" id="accPr">💰 تعديل الأثمنة</button><button type="button" class="b" id="accRv">⭐ حذف التقييمات</button><button type="button" class="b" id="accO">'+x('out')+'</button>');
+  box('<h2>🛠️ لوحة صاحب المحل</h2><input id="accQ" type="search" placeholder="رقم هاتف الزبون أو اسمه"><div id="accL">⏳</div><button type="button" class="b" id="accPr">💰 تعديل الأثمنة</button><button type="button" class="b" id="accRv">⭐ حذف التقييمات</button><button type="button" class="b" id="accMn">🍽️ الأطباق</button><button type="button" class="b" id="accO">'+x('out')+'</button>');
   $('accO').onclick=logout;
   $('accRv').onclick=reviewsView;
+  $('accMn').onclick=dishesView;
   $('accPr').onclick=function(){$('acc').remove();$('zaGear').click()};
   db('users').then(function(all){
     all=all||{};
@@ -3130,6 +3131,61 @@ function ownerView(){
   }).catch(function(){$('accL').textContent=x('err')});
 }
 
+/* إضافة وحذف الأطباق (صاحب المحل فقط) */
+function freshMenu(){
+  return rawFetch(CLOUD_URL+'/menu_v4.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(d){return typeof d==='string'?JSON.parse(d):JSON.parse(JSON.stringify(M))});
+}
+function publishMenu(m){
+  return window.zazSave('menu_v4',JSON.stringify(m)).then(function(){return window.zazSave('price_lock',true)}).then(function(){
+    M=m;PRICE_LOCK=true;
+    try{localStorage.setItem('yassinos_custom_menu_v4',JSON.stringify(M));localStorage.setItem('zaz_price_lock','1')}catch(e){}
+    if(!(currentCategory in M))currentCategory=Object.keys(M)[0];
+    cart=[];updateBar();renderNav();renderMain();
+  });
+}
+function dishesView(cat){
+  box('<h2>🍽️ الأطباق</h2><select id="accC" style="width:100%"></select><input id="accDn" type="text" placeholder="اسم الطبق الجديد" maxlength="50"><input id="accDp" type="text" inputmode="decimal" dir="ltr" placeholder="25  أو  20-25-30"><button type="button" class="b" id="accAdd">➕ إضافة الطبق</button><div id="accD">⏳</div><button type="button" class="b" id="accBk">رجوع</button>');
+  $('accBk').onclick=ownerView;
+  var sel=$('accC'),add=$('accAdd');add.disabled=true;
+  function change(edit,done){
+    add.disabled=true;
+    freshMenu().then(function(m){
+      if(edit(m)===false){add.disabled=false;return}
+      return publishMenu(m).then(function(){toast(done);if($('accC'))dishesView(sel.value)});
+    }).catch(function(){add.disabled=false;toast(x('err'))});
+  }
+  freshMenu().then(function(m){
+    if(!document.body.contains(sel))return;
+    Object.keys(m).forEach(function(c){var o=document.createElement('option');o.value=o.textContent=c;sel.appendChild(o)});
+    if(typeof cat==='string'&&m[cat])sel.value=cat;
+    function list(){
+      var L=$('accD'),c=sel.value;L.innerHTML='';
+      m[c].forEach(function(it){
+        var row=document.createElement('div');row.className='row';
+        row.innerHTML='<span dir="auto">'+escHtml(it[0])+'<br><small dir="ltr">'+escHtml([].concat(it[1]).join(' - '))+' DH</small></span><button type="button" class="b">🗑️ حذف</button>';
+        row.querySelector('button').onclick=function(){
+          if(!confirm('حذف الطبق '+it[0]+'؟'))return;
+          this.disabled=true;
+          change(function(n){n[c]=(n[c]||[]).filter(function(d){return d[0]!==it[0]})},'تم حذف الطبق');
+        };
+        L.appendChild(row);
+      });
+      if(!L.children.length)L.textContent='لا توجد أطباق في هذا القسم';
+    }
+    sel.onchange=list;list();add.disabled=false;
+    add.onclick=function(){
+      var c=sel.value,name=$('accDn').value.replace(/[<>"\\`|]/g,'').replace(/'/g,'’').trim();
+      var pr=$('accDp').value.trim().split(/[-\/ ]+/).map(function(v){return Number(v.replace(',','.'))});
+      if(!name||pr.length>3||!pr.every(function(v){return v>0})){toast('اكتب الاسم وثمناً صحيحاً');return}
+      change(function(n){
+        n[c]=n[c]||[];
+        if(n[c].some(function(d){return d[0].toLowerCase()===name.toLowerCase()})){toast('هذا الطبق موجود');return false}
+        n[c].push([name,pr.length>1?pr:pr[0]]);
+      },'تمت إضافة الطبق');
+    };
+  }).catch(function(){if($('accD'))$('accD').textContent=x('err')});
+}
 /* قائمة التقييمات مع زر الحذف (صاحب المحل فقط) */
 function reviewsView(){
   box('<h2>⭐ التقييمات</h2><div id="accR">⏳</div><button type="button" class="b" id="accBk">رجوع</button>');
