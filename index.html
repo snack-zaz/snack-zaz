@@ -3100,16 +3100,17 @@ function ownerView(){
     all=all||{};
     function draw(){
       var q=$('accQ').value.trim().toLowerCase(),L=$('accL');L.innerHTML='';
-      Object.keys(all).filter(function(id){var p=all[id].profile||{};return q&&(p.name+' '+p.phone).toLowerCase().indexOf(q)>-1}).slice(0,10).forEach(function(id){
+      Object.keys(all).filter(function(id){var p=all[id].profile||{};return id!==ZAZ_OWNER_UID&&((p.name||'')+' '+(p.phone||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return String((all[a].profile||{}).name||'').localeCompare(String((all[b].profile||{}).name||''))}).forEach(function(id){
         var u=all[id],n=u.stamps||0,full=n>=LOYALTY.GOAL,row=document.createElement('div');row.className='row';
-        row.innerHTML='<span>'+escHtml(u.profile.name)+'<br><small dir="ltr">'+escHtml(u.profile.phone)+'</small><br>'+n+'/'+LOYALTY.GOAL+'</span><button type="button" class="b">'+(full?'🎁 سلّمت الهدية':'+1 ختم')+'</button>';
+        row.innerHTML='<span>'+escHtml((u.profile||{}).name||'—')+'<br><small dir="ltr">'+escHtml((u.profile||{}).phone||'')+'</small><br>'+n+'/'+LOYALTY.GOAL+'</span><button type="button" class="b">'+(full?'🎁 سلّمت الهدية':'+1 ختم')+'</button>';
         row.querySelector('button').onclick=function(){
-          if(!confirm((full?'تسليم الهدية لـ ':'إضافة ختم لـ ')+u.profile.name+'؟'))return;
+          if(!confirm((full?'تسليم الهدية لـ ':'إضافة ختم لـ ')+((u.profile||{}).name||'—')+'؟'))return;
           this.disabled=true;var v=full?0:n+1;
           db('users/'+id+'/stamps','PUT',v).then(function(){u.stamps=v;draw()}).catch(function(){toast(x('err'));draw()});
         };
         L.appendChild(row);
       });
+      if(!L.children.length)L.textContent='لا يوجد زبائن';
     }
     $('accQ').oninput=draw;draw();
   }).catch(function(){$('accL').textContent=x('err')});
