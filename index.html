@@ -3028,6 +3028,14 @@ window.fetch=function(u,o){
 function load(){
   if(!ses)return Promise.resolve();
   return db('users/'+ses.uid).then(function(d){
+    if(d&&d.deleted&&!owner()){
+      var gone=function(){
+        ses=null;token='';me={profile:{},stamps:0};try{localStorage.removeItem(KEY)}catch(e){}
+        custName='';custPhone='';locDesc='';if(inCart&&cart.length)openCart();
+        toast({ar:'تم حذف حسابك. أنشئ حساباً جديداً',fr:'Votre compte a été supprimé. Créez un nouveau compte',en:'Your account was deleted. Create a new one'}[LANG]||'Compte supprimé');
+      };
+      return getToken().then(function(t){return api('https://identitytoolkit.googleapis.com/v1/accounts:delete',{idToken:t})}).then(gone,gone);
+    }
     me={profile:(d&&d.profile)||{},stamps:(d&&d.stamps)||0};
     var p=me.profile;
     custName=custName||p.name||'';custPhone=custPhone||p.phone||'';locDesc=locDesc||p.address||'';
@@ -3093,14 +3101,15 @@ function show(){
 }
 /* لوحة صاحب المحل: ابحث برقم الهاتف وأضف ختماً بعد استلام الطلب والدفع */
 function ownerView(){
-  box('<h2>🛠️ لوحة صاحب المحل</h2><input id="accQ" type="search" placeholder="رقم هاتف الزبون أو اسمه"><div id="accL">⏳</div><button type="button" class="b" id="accPr">💰 تعديل الأثمنة</button><button type="button" class="b" id="accO">'+x('out')+'</button>');
+  box('<h2>🛠️ لوحة صاحب المحل</h2><input id="accQ" type="search" placeholder="رقم هاتف الزبون أو اسمه"><div id="accL">⏳</div><button type="button" class="b" id="accPr">💰 تعديل الأثمنة</button><button type="button" class="b" id="accRv">⭐ حذف التقييمات</button><button type="button" class="b" id="accO">'+x('out')+'</button>');
   $('accO').onclick=logout;
+  $('accRv').onclick=reviewsView;
   $('accPr').onclick=function(){$('acc').remove();$('zaGear').click()};
   db('users').then(function(all){
     all=all||{};
     function draw(){
       var q=$('accQ').value.trim().toLowerCase(),L=$('accL');L.innerHTML='';
-      Object.keys(all).filter(function(id){var p=all[id].profile||{};return id!==ZAZ_OWNER_UID&&((p.name||'')+' '+(p.phone||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return String((all[a].profile||{}).name||'').localeCompare(String((all[b].profile||{}).name||''))}).forEach(function(id){
+      Object.keys(all).filter(function(id){var p=all[id].profile||{};return id!==ZAZ_OWNER_UID&&!all[id].deleted&&((p.name||'')+' '+(p.phone||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return String((all[a].profile||{}).name||'').localeCompare(String((all[b].profile||{}).name||''))}).forEach(function(id){
         var u=all[id],n=u.stamps||0,full=n>=LOYALTY.GOAL,row=document.createElement('div');row.className='row';
         row.innerHTML='<span>'+escHtml((u.profile||{}).name||'—')+'<br><small dir="ltr">'+escHtml((u.profile||{}).phone||'')+'</small><br>'+n+'/'+LOYALTY.GOAL+'</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="b">'+(full?'🎁 سلّمت الهدية':'+1 ختم')+'</button><button type="button" class="b" style="background:#444"'+(n>0?'':' disabled')+'>−1 ختم</button></span>';
         row.querySelectorAll('button')[1].onclick=function(){
@@ -3121,6 +3130,29 @@ function ownerView(){
   }).catch(function(){$('accL').textContent=x('err')});
 }
 
+/* قائمة التقييمات مع زر الحذف (صاحب المحل فقط) */
+function reviewsView(){
+  box('<h2>⭐ التقييمات</h2><div id="accR">⏳</div><button type="button" class="b" id="accBk">رجوع</button>');
+  $('accBk').onclick=ownerView;
+  db('reviews').then(function(all){
+    var L=$('accR');if(!L)return;
+    function empty(){if(!L.children.length)L.textContent='لا توجد تقييمات'}
+    L.textContent='';
+    Object.keys(all||{}).filter(function(id){return all[id]&&typeof all[id]==='object'}).sort(function(a,b){return (all[b].ts||0)-(all[a].ts||0)}).forEach(function(id){
+      var v=all[id],row=document.createElement('div');row.className='row';
+      row.innerHTML='<span dir="auto">'+'★'.repeat(Math.max(0,Math.min(5,v.r|0)))+' <b>'+escHtml(v.n||'—')+'</b><br><small>'+escHtml(v.d==='*'?'Snack Zaz':String(v.d||''))+' · '+escHtml(new Date(v.ts||0).toLocaleDateString())+'</small><br>'+escHtml(v.c||'')+'</span><button type="button" class="b">🗑️ حذف</button>';
+      row.querySelector('button').onclick=function(){
+        if(!confirm('حذف هذا التقييم نهائياً؟'))return;
+        var b=this;b.disabled=true;
+        db('reviews/'+encodeURIComponent(id),'DELETE').then(function(){
+          row.remove();empty();RV.list=RV.list.filter(function(r){return r.id!==id});rvRefresh();toast('تم حذف التقييم');
+        }).catch(function(){b.disabled=false;toast(x('err'))});
+      };
+      L.appendChild(row);
+    });
+    empty();
+  }).catch(function(){var L=$('accR');if(L)L.textContent=x('err')});
+}
 var btn=document.createElement('a');btn.href='#';btn.onclick=function(e){e.preventDefault();load().catch(function(){}).then(show)};
 document.querySelector('.contact').appendChild(btn);
 var al=applyLang;applyLang=function(){al.apply(this,arguments);btn.textContent=x('btn')};
@@ -3130,5 +3162,45 @@ if(location.hash==='#admin'&&!owner()){document.getElementById('zaAdmin').classL
 </script>
 <!-- ===== /COMPTES ===== -->
 <script>applyLang(LANG,true);</script>
+<!-- ===== تنبيه القرب من المحل ===== -->
+<script>
+(function(){
+var SHOP=[34.0288636,-5.0434894], RADIUS=200, KEY='zaz_near', LAST='zaz_near_last', watch=null;
+var T={ar:{on:'🔔 نبّهني عند الاقتراب',off:'🔕 إيقاف التنبيه',near:'🌮 أنت قريب من Snack Zaz! مرّ واشترِ شيئاً لذيذاً',ok:'سننبّهك ما دام الموقع مفتوحاً',no:'اسمح بالوصول إلى الموقع لتفعيل التنبيه'},
+fr:{on:'🔔 Alerte proximité',off:'🔕 Arrêter l’alerte',near:'🌮 Vous êtes près de Snack Zaz ! Passez vous régaler',ok:'Alerte active tant que le site est ouvert',no:'Autorisez la localisation pour activer l’alerte'},
+en:{on:'🔔 Nearby alert',off:'🔕 Stop alert',near:'🌮 You are near Snack Zaz! Drop by for a bite',ok:'Alert active while the site is open',no:'Allow location access to enable the alert'}};
+function x(k){return (T[LANG]||T.fr)[k]}
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function dist(a,b){var r=Math.PI/180,h=Math.pow(Math.sin((SHOP[0]-a)*r/2),2)+Math.cos(a*r)*Math.cos(SHOP[0]*r)*Math.pow(Math.sin((SHOP[1]-b)*r/2),2);return 12742000*Math.asin(Math.sqrt(h))}
+function alertNear(){
+  if(document.getElementById('nearBox'))return;
+  var d=document.createElement('button');d.id='nearBox';d.type='button';d.textContent=x('near')+'  ✖';
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;padding:16px;border-radius:14px;border:2px solid #ffc400;background:#141414;color:#fff;font-weight:700;font-size:16px';
+  d.onclick=function(){d.remove()};document.body.appendChild(d);
+  try{navigator.vibrate(300)}catch(e){}
+}
+function stop(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null}
+function start(){
+  stop();
+  watch=navigator.geolocation.watchPosition(function(p){
+    var c=p.coords;
+    if(c.accuracy<=300&&dist(c.latitude,c.longitude)<=RADIUS&&Date.now()-(+get(LAST)||0)>6*36e5){set(LAST,Date.now());alertNear()}
+  },function(e){if(e.code===1){stop();set(KEY,'');paint();toast(x('no'))}},{enableHighAccuracy:true,maximumAge:30000});
+}
+var box=document.querySelector('.contact');
+if(!box||!navigator.geolocation)return;
+var b=document.createElement('a');b.href='#';
+function paint(){b.textContent=x(get(KEY)?'off':'on')}
+b.onclick=function(e){
+  e.preventDefault();
+  if(get(KEY)){set(KEY,'');stop()}else{set(KEY,'1');toast(x('ok'));start()}
+  paint();
+};
+box.appendChild(b);
+var al=applyLang;applyLang=function(){al.apply(this,arguments);paint()};
+paint();if(get(KEY))start();
+})();
+</script>
 </body>
 </html>
