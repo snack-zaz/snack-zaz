@@ -2807,6 +2807,8 @@ function syncCombos(){
   $("zaSave").onclick=publish;
 
   function openAdmin(){
+    if(window.zazAcc&&window.zazAcc.on&&!window.zazAcc.owner()){window.zazAcc.open();return}
+    if(window.zazAcc&&window.zazAcc.on){$("zaAdmin").classList.remove("za-hide");loadFresh();return}
     $("zaAdmin").classList.remove("za-hide");
     $("zaPinView").classList.remove("za-hide");$("zaEditView").classList.add("za-hide");
     $("zaPin").value="";$("zaPinErr").textContent="";
@@ -2966,6 +2968,154 @@ function loyaltyHTML(){
 })();
 </script>
 <!-- ===== /CARTE DE FIDÉLITÉ ===== -->
+<!-- ===== الحسابات · COMPTES (Firebase) ===== -->
+<style>
+#acc{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px}
+#acc>div{background:#141414;border:2px solid var(--gold);border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;text-align:center}
+#acc .b{width:100%;margin-top:8px}
+#acc .row{border-top:1px solid #444;text-align:start}
+#acc .row .b{width:auto;margin:0}
+</style>
+<script>
+/* ===== ← ضع هنا القيمتين من لوحة Firebase ===== */
+var ZAZ_API_KEY="";     /* Web API Key */
+var ZAZ_OWNER_UID="";   /* معرّف حسابك أنت (صاحب المحل) */
+
+(function(){
+var ON=!!ZAZ_API_KEY, KEY='zaz_auth', ses=null, token='', exp=0, me={profile:{},stamps:0};
+try{ses=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+var rawFetch=window.fetch.bind(window);
+function owner(){return !!(ses&&ZAZ_OWNER_UID&&ses.uid===ZAZ_OWNER_UID)}
+window.zazAcc={on:ON,owner:owner,open:function(){show()}};
+if(!ON)return;   /* دون مفتاح يبقى الموقع كما كان */
+
+var TX={
+ar:{btn:'👤 حسابي',login:'دخول',signup:'إنشاء حساب',name:'الاسم',phone:'رقم الهاتف',email:'البريد الإلكتروني',pass:'كلمة السر (6 أحرف على الأقل)',forgot:'نسيت كلمة السر؟',sent:'أرسلنا رابطاً إلى بريدك',out:'تسجيل الخروج',save:'حفظ معلوماتي',saved:'✅ تم الحفظ',err:'تعذرت العملية. تحقق من المعلومات والإنترنت',exists:'هذا البريد مسجل من قبل',bad:'البريد أو كلمة السر غير صحيحة',need:'اكتب الاسم ورقم الهاتف',join:'أنشئ حساباً لتجمع الأختام'},
+fr:{btn:'👤 Mon compte',login:'Se connecter',signup:'Créer un compte',name:'Nom',phone:'Téléphone',email:'E-mail',pass:'Mot de passe (6 caractères min.)',forgot:'Mot de passe oublié ?',sent:'Lien envoyé par e-mail',out:'Se déconnecter',save:'Enregistrer',saved:'✅ Enregistré',err:'Échec. Vérifiez vos informations et la connexion',exists:'Cet e-mail est déjà utilisé',bad:'E-mail ou mot de passe incorrect',need:'Saisissez le nom et le téléphone',join:'Créez un compte pour collecter les tampons'},
+en:{btn:'👤 My account',login:'Log in',signup:'Create account',name:'Name',phone:'Phone',email:'Email',pass:'Password (6+ characters)',forgot:'Forgot password?',sent:'Reset link sent to your email',out:'Log out',save:'Save my details',saved:'✅ Saved',err:'Failed. Check your details and connection',exists:'This email is already registered',bad:'Wrong email or password',need:'Enter your name and phone',join:'Create an account to collect stamps'}};
+function x(k){return (TX[LANG]||TX.fr)[k]}
+
+function api(url,body){
+  return rawFetch(url+'?key='+ZAZ_API_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error&&d.error.message||'err');return d})});
+}
+function setSes(uid,rt,email,id,sec){ses={uid:uid,rt:rt,email:email};token=id;exp=Date.now()+(sec-60)*1000;try{localStorage.setItem(KEY,JSON.stringify(ses))}catch(e){}}
+function logout(){ses=null;token='';me={profile:{},stamps:0};try{localStorage.removeItem(KEY)}catch(e){}custName='';custPhone='';locDesc='';renderMain();show()}
+function getToken(){
+  if(!ses)return Promise.resolve('');
+  if(token&&Date.now()<exp)return Promise.resolve(token);
+  return api('https://securetoken.googleapis.com/v1/token',{grant_type:'refresh_token',refresh_token:ses.rt})
+  .then(function(d){setSes(d.user_id,d.refresh_token,ses.email,d.id_token,+d.expires_in);return token});
+}
+function db(path,method,data){
+  return getToken().then(function(t){
+    return rawFetch(CLOUD_URL+'/'+path+'.json?auth='+t,{method:method||'GET',cache:'no-store',body:data===undefined?undefined:JSON.stringify(data)});
+  }).then(function(r){if(!r.ok)throw 0;return r.json()});
+}
+/* كل كتابة قديمة في القاعدة (الأثمنة، حذف التقييمات) تحمل الآن هوية المالك */
+window.fetch=function(u,o){
+  if(typeof u==='string'&&u.indexOf(CLOUD_URL)===0&&o&&/^(PUT|PATCH|DELETE)$/.test(o.method)&&ses)
+    return getToken().then(function(t){return rawFetch(u+(u.indexOf('?')<0?'?':'&')+'auth='+t,o)});
+  return rawFetch(u,o);
+};
+function load(){
+  if(!ses)return Promise.resolve();
+  return db('users/'+ses.uid).then(function(d){
+    me={profile:(d&&d.profile)||{},stamps:(d&&d.stamps)||0};
+    var p=me.profile;
+    custName=custName||p.name||'';custPhone=custPhone||p.phone||'';locDesc=locDesc||p.address||'';
+    if(inCart&&cart.length)openCart();
+  });
+}
+function saveProfile(p){me.profile=p;return db('users/'+ses.uid+'/profile','PUT',p)}
+
+/* الأختام: يضيفها صاحب المحل فقط */
+loyaltyLine=function(L){
+  if(ses)saveProfile({name:custName.trim()||me.profile.name||'',phone:custPhone.trim()||me.profile.phone||'',address:locDesc.trim()||me.profile.address||''}).catch(function(){});
+  L.push(ses?'🎫 Client avec compte fidélité':'👤 Client sans compte');return null;
+};
+loyaltyCommit=function(){};
+loyaltyHTML=function(){
+  var y=LOY_TXT[LANG]||LOY_TXT.fr,r=LOYALTY.REWARD[LANG]||LOYALTY.REWARD.fr,n=me.stamps,d='';
+  if(!ses)return '<div class="loy"><b>'+y.title+'</b><button type="button" class="b" onclick="zazAcc.open()">'+x('join')+'</button></div>';
+  for(var i=0;i<LOYALTY.GOAL;i++)d+=i<n?'<span class="on">🌮</span>':'<span></span>';
+  return '<div class="loy"><b>'+y.title+'</b><div class="loyDots">'+d+'</div><p>'+(n>=LOYALTY.GOAL?y.ready:y.left).replace('{n}',LOYALTY.GOAL-n).replace('{r}',r)+'</p></div>';
+};
+
+function box(html){
+  var b=document.getElementById('acc');
+  if(!b){b=document.createElement('div');b.id='acc';document.body.appendChild(b)}
+  b.innerHTML='<div>'+html+'<button type="button" class="b" style="background:#333" id="accX">✖</button></div>';
+  document.getElementById('accX').onclick=function(){b.remove()};
+}
+function $(i){return document.getElementById(i)}
+function inp(id,type,ph,auto,val){return '<input id="'+id+'" type="'+type+'" placeholder="'+ph+'" autocomplete="'+auto+'" value="'+escHtml(val||'')+'">'}
+function fail(e){var m=String(e&&e.message);toast(/EMAIL_EXISTS/.test(m)?x('exists'):/INVALID|NOT_FOUND/.test(m)?x('bad'):x('err'))}
+function auth(isNew){
+  var email=$('accE').value.trim(),pw=$('accP').value,name=isNew?$('accN').value.trim():'',phone=isNew?$('accT').value.trim():'';
+  if(isNew&&(!name||phone.replace(/\D/g,'').length<9)){toast(x('need'));return}
+  api('https://identitytoolkit.googleapis.com/v1/accounts:'+(isNew?'signUp':'signInWithPassword'),{email:email,password:pw,returnSecureToken:true})
+  .then(function(d){
+    setSes(d.localId,d.refreshToken,d.email,d.idToken,+d.expiresIn);
+    return (isNew?saveProfile({name:name,phone:phone,address:''}):Promise.resolve()).then(load).then(show);
+  }).catch(fail);
+}
+function form(isNew){
+  box('<h2>'+x(isNew?'signup':'login')+'</h2><form id="accF">'
+    +(isNew?inp('accN','text',x('name'),'name')+inp('accT','tel',x('phone'),'tel'):'')
+    +inp('accE','email',x('email'),'username')+inp('accP','password',x('pass'),isNew?'new-password':'current-password')
+    +'<button class="b">'+x(isNew?'signup':'login')+'</button></form>'
+    +'<button type="button" class="b" id="accSw">'+x(isNew?'login':'signup')+'</button>'
+    +(isNew?'':'<button type="button" class="b" id="accFg">'+x('forgot')+'</button>'));
+  $('accF').onsubmit=function(e){e.preventDefault();auth(isNew)};
+  $('accSw').onclick=function(){form(!isNew)};
+  if(!isNew)$('accFg').onclick=function(){api('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode',{requestType:'PASSWORD_RESET',email:$('accE').value.trim()}).then(function(){toast(x('sent'))}).catch(fail)};
+}
+function show(){
+  if(!ses){form(false);return}
+  if(owner()){ownerView();return}
+  var p=me.profile;
+  box('<h2>'+x('btn')+'</h2><small>'+escHtml(ses.email)+'<br>ID: '+escHtml(ses.uid)+'</small>'+loyaltyHTML()
+    +inp('accN','text',x('name'),'name',p.name)+inp('accT','tel',x('phone'),'tel',p.phone)+inp('accA','text','📍','street-address',p.address)
+    +'<button type="button" class="b" id="accS">'+x('save')+'</button><button type="button" class="b" id="accO">'+x('out')+'</button>');
+  $('accS').onclick=function(){
+    custName=$('accN').value.trim();custPhone=$('accT').value.trim();locDesc=$('accA').value.trim();
+    saveProfile({name:custName,phone:custPhone,address:locDesc}).then(function(){toast(x('saved'))}).catch(fail);
+  };
+  $('accO').onclick=logout;
+}
+/* لوحة صاحب المحل: ابحث برقم الهاتف وأضف ختماً بعد استلام الطلب والدفع */
+function ownerView(){
+  box('<h2>🛠️ لوحة صاحب المحل</h2><input id="accQ" type="search" placeholder="رقم هاتف الزبون أو اسمه"><div id="accL">⏳</div><button type="button" class="b" id="accPr">💰 تعديل الأثمنة</button><button type="button" class="b" id="accO">'+x('out')+'</button>');
+  $('accO').onclick=logout;
+  $('accPr').onclick=function(){$('acc').remove();$('zaGear').click()};
+  db('users').then(function(all){
+    all=all||{};
+    function draw(){
+      var q=$('accQ').value.trim().toLowerCase(),L=$('accL');L.innerHTML='';
+      Object.keys(all).filter(function(id){var p=all[id].profile||{};return q&&(p.name+' '+p.phone).toLowerCase().indexOf(q)>-1}).slice(0,10).forEach(function(id){
+        var u=all[id],n=u.stamps||0,full=n>=LOYALTY.GOAL,row=document.createElement('div');row.className='row';
+        row.innerHTML='<span>'+escHtml(u.profile.name)+'<br><small dir="ltr">'+escHtml(u.profile.phone)+'</small><br>'+n+'/'+LOYALTY.GOAL+'</span><button type="button" class="b">'+(full?'🎁 سلّمت الهدية':'+1 ختم')+'</button>';
+        row.querySelector('button').onclick=function(){
+          if(!confirm((full?'تسليم الهدية لـ ':'إضافة ختم لـ ')+u.profile.name+'؟'))return;
+          this.disabled=true;var v=full?0:n+1;
+          db('users/'+id+'/stamps','PUT',v).then(function(){u.stamps=v;draw()}).catch(function(){toast(x('err'));draw()});
+        };
+        L.appendChild(row);
+      });
+    }
+    $('accQ').oninput=draw;draw();
+  }).catch(function(){$('accL').textContent=x('err')});
+}
+
+var btn=document.createElement('a');btn.href='#';btn.onclick=function(e){e.preventDefault();load().catch(function(){}).then(show)};
+document.querySelector('.contact').appendChild(btn);
+var al=applyLang;applyLang=function(){al.apply(this,arguments);btn.textContent=x('btn')};
+load().catch(function(){});
+if(location.hash==='#admin'&&!owner()){document.getElementById('zaAdmin').classList.add('za-hide');show()}
+})();
+</script>
+<!-- ===== /COMPTES ===== -->
 <script>applyLang(LANG,true);</script>
 </body>
 </html>
