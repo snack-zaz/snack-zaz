@@ -1460,7 +1460,7 @@ async function sendWA() {
         const r = await fetch(ORDER_API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderPayload()), signal: ctl.signal });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.ok) throw new Error('api');
-        doneId = d.id || '—'; cart = []; updateBar(); renderDone();
+        doneId = d.id || '—'; loyaltyCommit(loyaltyLine([])); cart = []; updateBar(); renderDone();
     } catch (e) {
         toast(t('apiFail'));
         setTimeout(sendWAFallback, 600);   // الطلب لا يضيع أبداً: نرجع لواتساب
@@ -1493,8 +1493,10 @@ function sendWAFallback() {
         if (userLoc) L.push('🗺️ *Position :* ' + userLoc);
         if (custPhone.trim()) L.push('📞 *Téléphone :* ' + custPhone.trim());
     }
+    const stamp = loyaltyLine(L);
     const waUrl = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(L.join('\n'));
     const w = window.open(waUrl, '_blank');
+    loyaltyCommit(stamp);
     if (!w) location.href = waUrl;   // إن مُنعت النافذة المنبثقة نفتح واتساب في نفس الصفحة
 }
 
@@ -2908,6 +2910,62 @@ function syncCombos(){
 })();
 </script>
 
+<!-- ===== بطاقة الوفاء · CARTE DE FIDÉLITÉ ===== -->
+<style>
+.loy{background:var(--card);border:2px dashed #ffc400;border-radius:14px;padding:12px;margin:10px 0;text-align:center}
+.loy b{display:block;margin-bottom:8px}
+.loyDots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;direction:ltr}
+.loyDots span{width:34px;height:34px;border-radius:50%;border:2px solid #ffc400;display:flex;align-items:center;justify-content:center;font-size:17px}
+.loyDots span.on{background:#ffc400}
+.loy p{margin:8px 0 0;font-size:14px;font-weight:700}
+</style>
+<script>
+/* ← غيّر هذه الإعدادات كما تريد */
+var LOYALTY={
+  GOAL:8,        /* عدد الأختام للحصول على الهدية */
+  HOURS:3,       /* ختم واحد فقط خلال هذه المدة */
+  REWARD:{ar:"مشروب مجاني",fr:"une boisson offerte",en:"a free drink"}
+};
+var LOY_TXT={
+  ar:{title:"🎁 بطاقة الوفاء",left:"باقي {n} طلبات للحصول على: {r}",ready:"🎉 مبروك! مع طلبك القادم: {r}"},
+  fr:{title:"🎁 Carte de fidélité",left:"Encore {n} commande(s) pour obtenir {r}",ready:"🎉 Bravo ! Avec votre prochaine commande : {r}"},
+  en:{title:"🎁 Loyalty card",left:"{n} more order(s) to get {r}",ready:"🎉 Well done! With your next order: {r}"}
+};
+var loyMem={n:0,at:0,gift:0};
+function loyaltyRead(){
+  try{var v=JSON.parse(localStorage.getItem('zaz_loyalty'));if(v&&v.n>=0)loyMem=v}catch(e){}
+  return loyMem;
+}
+function loyaltyLine(L){
+  var c=loyaltyRead(),now=Date.now(),lock=LOYALTY.HOURS*36e5;
+  var next={n:c.n,at:c.at,gift:c.gift};
+  if(c.n>=LOYALTY.GOAL){next={n:0,at:now,gift:now}}
+  else if(now-c.at>=lock){next={n:c.n+1,at:now,gift:0}}
+  if(next.gift&&now-next.gift<lock)L.push('🎁 *CADEAU FIDÉLITÉ À OFFRIR : '+LOYALTY.REWARD.fr+'* (à vérifier)');
+  else L.push('🎫 Carte de fidélité : '+next.n+'/'+LOYALTY.GOAL);
+  return next;
+}
+function loyaltyCommit(next){
+  loyMem=next;
+  try{localStorage.setItem('zaz_loyalty',JSON.stringify(next))}catch(e){}
+}
+function loyaltyHTML(){
+  var c=loyaltyRead(),x=LOY_TXT[LANG]||LOY_TXT.fr,r=LOYALTY.REWARD[LANG]||LOYALTY.REWARD.fr,d='';
+  for(var i=0;i<LOYALTY.GOAL;i++)d+=i<c.n?'<span class="on">🌮</span>':'<span></span>';
+  var m=c.n>=LOYALTY.GOAL?x.ready:x.left;
+  return '<div class="loy"><b>'+x.title+'</b><div class="loyDots">'+d+'</div><p>'+m.replace('{n}',LOYALTY.GOAL-c.n).replace('{r}',r)+'</p></div>';
+}
+(function(){
+  var old=openCart;
+  openCart=function(){
+    var out=old.apply(this,arguments);
+    var h=document.querySelector('#main h2');
+    if(h&&!document.querySelector('#main .loy'))h.insertAdjacentHTML('afterend',loyaltyHTML());
+    return out;
+  };
+})();
+</script>
+<!-- ===== /CARTE DE FIDÉLITÉ ===== -->
 <script>applyLang(LANG,true);</script>
 </body>
 </html>
